@@ -3,10 +3,14 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
+from pathlib import Path
 
 import voluptuous as vol
 
+from homeassistant.components.frontend import add_extra_js_url
+from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import (
@@ -31,6 +35,8 @@ from .const import (
 from .coordinator import DenonCoordinator
 
 PLATFORMS = ["number", "select", "switch"]
+CARD_FILE = "denon-remote-card.js"
+CARD_URL = f"/{DOMAIN}/{CARD_FILE}"
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -78,6 +84,19 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         await _run(client.send(f"CVFL {cv_param(-b / 2)}"))
         await asyncio.sleep(0.3)
         await _run(client.send(f"CVFR {cv_param(b / 2)}"))
+
+    # Serve the bundled dashboard card and load it on every dashboard.
+    # The manifest version in the URL makes browsers refetch it after an update.
+    card = Path(__file__).parent / "www" / CARD_FILE
+    version = json.loads(
+        await hass.async_add_executor_job(
+            (Path(__file__).parent / "manifest.json").read_text
+        )
+    )["version"]
+    await hass.http.async_register_static_paths(
+        [StaticPathConfig(CARD_URL, str(card), cache_headers=False)]
+    )
+    add_extra_js_url(hass, f"{CARD_URL}?v={version}")
 
     hass.services.async_register(
         DOMAIN,

@@ -19,6 +19,16 @@ Home Assistant custom integration that controls a Denon AVR over its telnet inte
 The option lists for selects (inputs, MultEQ modes and so on) come from the general Denon
 protocol and may not match every model.
 
+## Dashboard card
+
+The integration ships a card and loads it automatically. Add it to a dashboard with:
+
+```yaml
+type: custom:denon-remote-card
+prefix: office_denon_192_168_0_46_   # the part of the entity IDs before "balance", "volume", etc.
+title: Denon AVR                     # optional
+```
+
 ## Install with HACS (private repository)
 
 1. In HACS, open the menu (top right) and choose **Custom repositories**.
