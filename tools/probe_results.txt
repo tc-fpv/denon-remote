@@ -1,0 +1,65 @@
+Denon probe of 192.168.0.46:23  (2026-12-04 07:43:59)
+
+== Power / zones ==
+  PW?              -> PWON
+  ZM?              -> ZMON  |  SLPOFF
+  Z2?              -> (no reply)
+  Z3?              -> (no reply)
+  Z2MU?            -> (no reply)
+  STBY?            -> STBY15M
+  ECO?             -> ECOAUTO
+  SLP?             -> SLPOFF
+
+== Volume / input ==
+  MV?              -> MV25  |  MVMAX 83
+  MU?              -> MUOFF
+  SI?              -> SINET  |  SVOFF
+  SV?              -> SVOFF
+  SD?              -> SDAUTO
+  DC?              -> SYSDA PCM                  
+
+== Surround ==
+  MS?              -> MSSTEREO  |  PSDRC OFF  |  PSLFE 00  |  PSBAS 50  |  PSTRE 50  |  PSTONE CTRL OFF
+
+== Channel levels / speakers ==
+  CV?              -> CVFL 565  |  CVFR 50  |  CVSW 515  |  CVEND  |  MVMAX 83  |  DCAUTO  |  SYSMI Stereo  |  SSINFAISSIG 02  |  SYSDA PCM                    |  OPINFINS 22111111111111111111  |  OPINFASP 22121100000000000000000000000000
+  SSSPC ?          -> SSSPCFRO LAR  |  SSSPCCEN SMA  |  SSSPCSUA SMA  |  SSSPCSWF YES
+  SSLEV ?          -> SSLEVFL 50  |  SSLEVFR 50  |  SSLEVC 50  |  SSLEVSL 50  |  SSLEVSR 50  |  SSLEVSW 535  |  SSLEV END
+  SSSWR ?          -> (no reply)
+
+== Tone / dynamics ==
+  PSTONE CTRL ?    -> PSTONE CTRL OFF
+  PSBAS ?          -> PSBAS 50
+  PSTRE ?          -> PSTRE 50
+  PSDRC ?          -> PSDRC OFF
+  PSLFE ?          -> PSLFE 00
+  PSDYNEQ ?        -> PSDYNEQ OFF
+  PSREFLEV ?       -> PSREFLEV 0
+  PSDYNVOL ?       -> PSDYNVOL OFF
+  PSMULTEQ: ?      -> PSMULTEQ:OFF
+  PSCINEMA EQ. ?   -> PSCINEMA EQ.OFF
+  PSDIL ?          -> (no reply)
+  PSSWR ?          -> PSSWR ON
+  PSRSTR ?         -> PSRSTR LOW
+  PSPAN ?          -> PSPAN OFF
+  PSCES ?          -> (no reply)
+  PSDIM ?          -> PSDIM 00
+  PSDEL ?          -> PSDEL 000
+  PSFH: ?          -> (no reply)
+
+== Video ==
+  VSASP ?          -> (no reply)
+  VSSC ?           -> (no reply)
+  VSMONI ?         -> (no reply)
+  VSVPM ?          -> (no reply)
+
+== Signal info ==
+  SSINFAISSIG ?    -> SSINFAISSIG 02  |  SYSDA PCM                  
+  SSINFAISFSV ?    -> SSINFAISFSV 441
+
+== Tuner / network ==
+  TPAN?            -> (no reply)
+  TMAN?            -> (no reply)
+  NSE              -> (no reply)
+
+32 answered, 14 no reply

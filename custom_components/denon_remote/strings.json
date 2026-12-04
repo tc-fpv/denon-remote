@@ -1,0 +1,33 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Denon receiver",
+        "description": "Telnet control (port 23) of your Denon AVR.",
+        "data": { "host": "IP address", "port": "Port" }
+      }
+    },
+    "error": { "cannot_connect": "Cannot connect to the receiver" },
+    "abort": { "already_configured": "This receiver is already configured" }
+  },
+  "services": {
+    "command": {
+      "name": "Send command",
+      "description": "Send a raw command to the Denon AVR over telnet, e.g. CV? or PWON.",
+      "fields": { "command": { "name": "Command", "description": "Command without the carriage return." } }
+    },
+    "set_channel_level": {
+      "name": "Set channel level",
+      "description": "Set one channel level in dB (-12 to +12, half-dB steps).",
+      "fields": {
+        "channel": { "name": "Channel", "description": "FL, FR, C, SW, SL or SR." },
+        "level_db": { "name": "Level", "description": "Level in dB." }
+      }
+    },
+    "set_balance": {
+      "name": "Set balance",
+      "description": "Left/right balance in dB. Positive = right louder, negative = left louder.",
+      "fields": { "balance_db": { "name": "Balance", "description": "Total difference between left and right." } }
+    }
+  }
+}

@@ -1,0 +1,237 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Mock Denon AVR</title>
+<style>
+:root{--bg:#0b0d12;--bar:#11151d;--line:#232a38;--text:#e8ecf4;--dim:#8892a6;--acc:#3ea6ff;--pos:#2ee6a6;--neg:#ff7a59;
+ --ha-bg:#1c1c1c;--ha-text:#e1e1e1;--ha-dim:#9b9b9b;--ha-line:#333;--ha-acc:#03a9f4}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font:15px/1.4 system-ui,Segoe UI,sans-serif;color:var(--text);background:var(--bg)}
+/* ---------- top bar: receiver-side controls ---------- */
+.bar{position:sticky;top:0;z-index:5;background:var(--bar);border-bottom:1px solid var(--line);box-shadow:0 6px 24px #0008}
+.bar-in{max-width:960px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;margin-right:6px}
+.logo{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:800;color:#fff;background:linear-gradient(135deg,#3ea6ff,#7a5cff)}
+.brand b{display:block;font-size:.95rem}.brand span{color:var(--dim);font-size:.72rem}
+.grp{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lbl{font-size:.68rem;text-transform:uppercase;letter-spacing:.12em;color:var(--dim)}
+.pw{display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:#0d1118;border:1px solid var(--line);font-weight:600;font-size:.82rem;cursor:pointer;user-select:none}
+.pw:hover{border-color:var(--acc)}.dot{width:9px;height:9px;border-radius:50%;background:#556}.on .dot{background:var(--pos);box-shadow:0 0 10px var(--pos)}
+.mode{padding:7px 13px;border-radius:999px;background:#0d1118;border:1px solid var(--line);color:var(--text);cursor:pointer;font:inherit;font-size:.8rem}
+.mode:hover{border-color:var(--acc)}.mode.sel{background:linear-gradient(135deg,#3ea6ff,#7a5cff);border-color:transparent;font-weight:600}
+.live{display:flex;align-items:center;gap:8px;font-size:.8rem;cursor:pointer;user-select:none}
+.live .tg:checked{background:#e5484d}
+.islive .bar{border-bottom:2px solid #e5484d}.islive #livet{color:#ff6b6b;font-weight:700}
+.vol{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--dim);font-size:.85rem}.vol b{color:var(--text);font-size:1.1rem}
+/* ---------- body ---------- */
+.page{max-width:960px;margin:0 auto;padding:26px 18px 48px}
+.hint{color:var(--dim);font-size:.72rem;text-transform:uppercase;letter-spacing:.14em;margin:0 0 10px;text-align:center}
+/* ---------- HA-style card ---------- */
+.ha{max-width:520px;margin:0 auto 30px;background:var(--ha-bg);color:var(--ha-text);border-radius:12px;border:1px solid var(--ha-line);
+ box-shadow:0 2px 6px #0007;padding:16px;font-family:Roboto,system-ui,sans-serif}
+.ha-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.ha-h .t{font-size:1.15rem;font-weight:500}.ha-h .s{font-size:.78rem;color:var(--ha-dim)}
+.hapw{width:40px;height:40px;border-radius:50%;border:2px solid #4a4a4a;background:#262626;color:#8a8a8a;cursor:pointer;display:grid;place-items:center;padding:0;transition:all .2s}
+.hapw:hover{border-color:var(--ha-acc)}
+.hapw.on{color:#fff;background:var(--ha-acc);border-color:var(--ha-acc);box-shadow:0 0 14px #03a9f488}
+.hapw svg{width:20px;height:20px}
+.body{transition:opacity .25s}
+.ha.standby .body{opacity:.3;pointer-events:none}
+.selrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.selrow span{font-size:.9rem}
+select{background:#2a2a2a;color:var(--ha-text);border:1px solid #444;border-radius:8px;padding:8px 10px;font:inherit;font-size:.88rem;min-width:170px;cursor:pointer}
+select:focus{outline:none;border-color:var(--ha-acc)}
+.rows{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.col{position:relative;background:#252525;border-radius:10px;padding:12px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.col .cn{font-weight:500;font-size:.72rem;text-align:center;min-height:2.1em;display:flex;align-items:center;color:var(--ha-dim)}
+.col .cv{font-size:.76rem;font-variant-numeric:tabular-nums}
+.col.off input,.col.off .cv{opacity:.35}.col.off input{cursor:not-allowed}
+.col.off .cn{font-size:0;color:transparent}
+.col.off .cn::before{content:"";display:block;width:20px;height:20px;border:2px solid #ff4d4f;border-radius:50%;
+ background:linear-gradient(135deg,transparent 42%,#ff4d4f 42%,#ff4d4f 58%,transparent 58%)}
+input[type=range]{-webkit-appearance:none;appearance:none;outline:none;cursor:pointer;border-radius:6px;
+ --a:50%;--b:50%;background:linear-gradient(0deg,#3a3a3a var(--a),var(--ha-acc) var(--a),var(--ha-acc) var(--b),#3a3a3a var(--b))}
+.rows input[type=range]{writing-mode:vertical-lr;direction:rtl;width:12px;height:180px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--ha-acc);box-shadow:0 1px 5px #000a}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--ha-acc)}
+.balrow,.volrow{display:grid;grid-template-columns:64px 1fr 70px;align-items:center;gap:12px;margin-top:14px;padding-top:14px;border-top:1px solid var(--ha-line)}
+.volrow .cv{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.mute{width:20px;height:20px;border-radius:50%;border:2px solid #777;padding:0;cursor:pointer;flex:none;background:linear-gradient(135deg,transparent 42%,#777 42%,#777 58%,transparent 58%);transition:all .15s}
+.mute:hover{border-color:#aaa}
+.mute.on{border-color:#ff4d4f;background:linear-gradient(135deg,transparent 42%,#ff4d4f 42%,#ff4d4f 58%,transparent 58%);box-shadow:0 0 8px #ff4d4f88}
+.volrow.muted input{opacity:.4}
+.lr{display:flex;align-items:center;gap:8px}.lrb{width:26px;height:26px;border-radius:50%;border:1px solid #444;background:#262626;color:var(--ha-dim);font:500 .75rem inherit;font-family:inherit;cursor:pointer;padding:0;flex:none}.lrb:hover{border-color:var(--ha-acc);color:#fff}.lrb:active{background:var(--ha-acc)}.lr input{flex:1}
+.balrow .cn,.volrow .cn{font-weight:500;font-size:.85rem}.balrow .cv,.volrow .cv{text-align:right;font-size:.8rem;font-variant-numeric:tabular-nums}
+.balrow input[type=range],.volrow input[type=range],.srow input[type=range]{writing-mode:horizontal-tb;direction:ltr;width:100%;height:12px;
+ background:linear-gradient(90deg,#3a3a3a var(--a),var(--ha-acc) var(--a),var(--ha-acc) var(--b),#3a3a3a var(--b))}
+/* ---------- expander ---------- */
+.exp{margin-top:14px;border-top:1px solid var(--ha-line)}
+.exp summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:12px 2px 6px;font-weight:500;font-size:.9rem;user-select:none}
+.exp summary::-webkit-details-marker{display:none}
+.exp summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--ha-dim);border-bottom:2px solid var(--ha-dim);transform:rotate(45deg);transition:transform .2s;margin-right:4px}
+.exp[open] summary::after{transform:rotate(-135deg)}
+.exp summary:hover{color:#fff}
+.grp-t{font-size:.68rem;text-transform:uppercase;letter-spacing:.12em;color:var(--ha-dim);margin:14px 0 2px}
+.srow{display:grid;grid-template-columns:1fr minmax(120px,170px) 58px;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #2a2a2a}
+.srow:last-child{border-bottom:0}
+.srow .sn{font-size:.88rem}.srow .sv{text-align:right;font-size:.78rem;color:var(--ha-dim);font-variant-numeric:tabular-nums}
+.srow select{min-width:0;width:100%}
+.srow .ctl{display:flex;justify-content:flex-end}
+.tg{-webkit-appearance:none;appearance:none;width:40px;height:22px;border-radius:11px;background:#444;position:relative;cursor:pointer;transition:background .2s;margin:0}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s}
+.tg:checked{background:var(--ha-acc)}.tg:checked::after{left:21px}
+@media(max-width:520px){.rows{grid-template-columns:repeat(3,1fr)}select{min-width:130px}.srow{grid-template-columns:1fr 130px 48px}}
+/* ---------- log ---------- */
+.logrow{flex-basis:100%;display:flex;gap:12px;align-items:flex-start}
+.logrow .lbl{padding-top:6px;white-space:nowrap}
+.log{flex:1;max-height:88px;overflow:auto;font:12px ui-monospace,Consolas,monospace;background:#0d1118;border:1px solid var(--line);border-radius:10px;padding:2px 10px}
+.e{display:grid;grid-template-columns:64px 1fr auto;gap:10px;padding:3px 2px;border-bottom:1px solid var(--line);animation:in .4s}
+.e:last-child{border-bottom:0}.e .t{color:var(--dim)}.e .c{color:var(--acc)}.e .r{color:var(--pos);text-align:right;word-break:break-all}
+.empty{color:var(--dim);padding:8px 2px}
+@keyframes in{from{background:#3ea6ff30}to{background:transparent}}
+</style>
+
+<div class=bar><div class=bar-in>
+ <div class=brand><div class=logo>D</div><div><b>Mock Denon AVR</b><span>Receiver-side controls</span></div></div>
+ <label class=live title="Send changes to the real receiver instead of the mock"><input type=checkbox id=livetg class=tg><span id=livet>Live device</span></label>
+ <div class=grp><span class=lbl>Power</span><div id=pw class=pw><span class=dot></span><span id=pwt>--</span></div></div>
+ <div class=grp><span class=lbl>Surround mode</span><div class=grp id=modes></div></div>
+ <div class=vol>Volume <b id=mv>--</b></div>
+ <div class=logrow><span class=lbl>Command log</span><div class=log id=log></div></div>
+</div></div>
+
+<div class=page>
+ <p class=hint>Home Assistant card preview</p>
+ <div class=ha id=ha>
+  <div class=ha-h>
+   <div><div class=t>Denon AVR</div><div class=s id=hasub>Speaker levels</div></div>
+   <button id=hapw class=hapw title="Power"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.4 6.8a8 8 0 1 0 11.2 0"/></svg></button>
+  </div>
+  <div class=body>
+   <div class=selrow><span>Surround mode</span><select id=modesel></select></div>
+   <div class=rows id=ch></div>
+   <div class=volrow><span class=cn>Volume</span><input type=range id=volsl min=0 max=98 step=1 value=0><span class=cv><button id=mutebtn class=mute title="Mute"></button><span id=vvol></span></span></div>
+   <div class=balrow id=balbox style="margin-top:12px;padding-top:0;border-top:0"></div>
+   <details class=exp id=exp>
+    <summary>More settings</summary>
+    <div id=setbox></div>
+   </details>
+  </div>
+ </div>
+</div>
+
+<script>
+let seen="",active=null,power="ON",modesKey="";
+const NAMES={FL:'Front L',FR:'Front R',C:'Centre',SW:'Sub',SL:'Surr L',SR:'Surr R'};
+const db=v=>(v>0?'+':'')+v+' dB';
+const pad=v=>String(v).padStart(2,'0');
+// k = state key, t = range|sw|sel. cmd builds the command from the new value.
+const SPEC=[
+ {g:'Playback'},
+ {k:'mute',n:'Mute',t:'sw',cmd:v=>'MU'+(v?'ON':'OFF')},
+ {k:'input',n:'Input source',t:'sel',opts:['NET','CD','DVD','BD','TV','SAT/CBL','MPLAY','GAME','AUX1','AUX2','TUNER','BT','USB/IPOD','PHONO'],cmd:v=>'SI'+v},
+ {k:'eco',n:'Eco mode',t:'sel',opts:['ON','AUTO','OFF'],cmd:v=>'ECO'+v},
+ {g:'Tone'},
+ {k:'tone',n:'Tone control',t:'sw',cmd:v=>'PSTONE CTRL '+(v?'ON':'OFF')},
+ {k:'bass',n:'Bass',t:'range',min:-6,max:6,step:1,get:r=>+r-50,fmt:db,cmd:v=>'PSBAS '+pad(50+v)},
+ {k:'tre',n:'Treble',t:'range',min:-6,max:6,step:1,get:r=>+r-50,fmt:db,cmd:v=>'PSTRE '+pad(50+v)},
+ {g:'Sound processing'},
+ {k:'dyneq',n:'Dynamic EQ',t:'sw',cmd:v=>'PSDYNEQ '+(v?'ON':'OFF')},
+ {k:'dynvol',n:'Dynamic volume',t:'sel',opts:['OFF','LIT','MED','HEV'],cmd:v=>'PSDYNVOL '+v},
+ {k:'reflev',n:'Reference level',t:'sel',opts:['0','5','10','15'],cmd:v=>'PSREFLEV '+v},
+ {k:'multeq',n:'MultEQ',t:'sel',opts:['OFF','AUDYSSEY','BYP.LR','FLAT','MANUAL'],cmd:v=>'PSMULTEQ:'+v},
+ {k:'drc',n:'Dynamic range compression',t:'sel',opts:['OFF','AUTO','LOW','MID','HI'],cmd:v=>'PSDRC '+v},
+ {k:'cineq',n:'Cinema EQ',t:'sw',cmd:v=>'PSCINEMA EQ.'+(v?'ON':'OFF')},
+ {g:'Subwoofer'},
+ {k:'lfe',n:'LFE level',t:'range',min:-10,max:0,step:1,get:r=>-(+r),fmt:db,cmd:v=>'PSLFE '+pad(-v)},
+ {k:'swr',n:'Subwoofer output',t:'sw',cmd:v=>'PSSWR '+(v?'ON':'OFF')},
+];
+const prm=v=>{const t=Math.round(v*2)*5+500;return t%10==0?String(t/10):String(t)};
+const send=c=>fetch('/cmd',{method:'POST',body:JSON.stringify({command:c})});
+const fmt=v=>(v>0?'+':'')+v.toFixed(1)+' dB';
+function paint(el){const mn=+el.min,mx=+el.max,v=+el.value;
+ const p=x=>((x-mn)/(mx-mn)*100)+'%';
+ el.style.setProperty('--a',p(Math.min(0,v)));el.style.setProperty('--b',p(Math.max(0,v)))}
+
+function build(levels){
+ ch.innerHTML=Object.keys(levels).map(c=>`<div class=col><input type=range min=-12 max=12 step=0.5 value=0 data-ch=${c}><span class=cn>${NAMES[c]||c}</span><span class=cv id=v${c}></span></div>`).join('');
+ balbox.innerHTML=`<span class=cn>Balance</span><span class=lr><button class=lrb data-d=-1 title="Balance one step left">L</button><input type=range min=-12 max=12 step=0.5 value=0 data-bal=1><button class=lrb data-d=1 title="Balance one step right">R</button></span><span class=cv id=vbal></span>`;
+ document.querySelectorAll('.rows input,.balrow input').forEach(el=>{
+  el.addEventListener('pointerdown',()=>active=el);
+  el.addEventListener('pointerup',()=>active=null);
+  el.addEventListener('input',async()=>{
+   const v=+el.value;paint(el);
+   if(el.dataset.bal){vbal.textContent=fmt(v);await send('CVFL '+prm(-v/2));await send('CVFR '+prm(v/2))}
+   else{document.getElementById('v'+el.dataset.ch).textContent=fmt(v);send('CV'+el.dataset.ch+' '+prm(v))}
+  })});
+ balbox.querySelectorAll('.lrb').forEach(b=>b.addEventListener('click',()=>{
+  const el=balbox.querySelector('[data-bal]');
+  el.value=Math.max(-12,Math.min(12,+el.value+0.5*b.dataset.d));
+  el.dispatchEvent(new Event('input'))}));
+ buildSettings();
+}
+function buildSettings(){
+ setbox.innerHTML=SPEC.map(sp=>{
+  if(sp.g)return `<div class=grp-t>${sp.g}</div>`;
+  let c='';
+  if(sp.t=='range')c=`<input type=range id=s_${sp.k} min=${sp.min} max=${sp.max} step=${sp.step} value=${sp.min}>`;
+  if(sp.t=='sw')c=`<input type=checkbox class=tg id=s_${sp.k}>`;
+  if(sp.t=='sel')c=`<select id=s_${sp.k}>${sp.opts.map(o=>`<option>${o}</option>`).join('')}</select>`;
+  return `<div class=srow><span class=sn>${sp.n}</span><span class=ctl>${c}</span><span class=sv id=sv_${sp.k}></span></div>`}).join('');
+ for(const sp of SPEC){if(sp.g)continue;const el=document.getElementById('s_'+sp.k);
+  if(sp.t=='range'){
+   el.addEventListener('pointerdown',()=>active=el);el.addEventListener('pointerup',()=>active=null);
+   el.addEventListener('input',()=>{const v=+el.value;paint(el);document.getElementById('sv_'+sp.k).textContent=sp.fmt(v);send(sp.cmd(v))})}
+  if(sp.t=='sw')el.addEventListener('change',()=>send(sp.cmd(el.checked)));
+  if(sp.t=='sel')el.addEventListener('change',()=>send(sp.cmd(el.value)));
+ }}
+function syncSettings(st){
+ for(const sp of SPEC){if(sp.g)continue;const raw=st[sp.k];if(raw===undefined)continue;
+  const el=document.getElementById('s_'+sp.k),sv=document.getElementById('sv_'+sp.k);
+  if(sp.t=='range'){const v=sp.get(raw);if(el!==active){el.value=v;paint(el)}sv.textContent=sp.fmt(v)}
+  if(sp.t=='sw')el.checked=(raw==='ON');
+  if(sp.t=='sel'&&document.activeElement!==el){if(![...el.options].some(o=>o.value===raw))el.add(new Option(raw));el.value=raw}
+ }}
+function setActive(c,on){const el=ch.querySelector(`[data-ch=${c}]`);el.disabled=!on;el.parentElement.classList.toggle('off',!on)}
+function sync(el,v){if(el===active)return;el.value=v;paint(el)}
+
+const togglePower=()=>send(power=='ON'?'PWSTANDBY':'PWON');
+pw.onclick=togglePower;hapw.onclick=togglePower;
+volsl.addEventListener('pointerdown',()=>active=volsl);volsl.addEventListener('pointerup',()=>active=null);
+volsl.addEventListener('input',()=>{paint(volsl);vvol.textContent=volsl.value;send('MV'+pad(+volsl.value))});
+let livePend=false;
+livetg.addEventListener('change',async()=>{
+ const want=livetg.checked;
+ if(want&&!confirm('Send every change on this page to the REAL receiver instead of the mock?')){livetg.checked=false;return}
+ livePend=true;
+ try{const r=await (await fetch('/live',{method:'POST',body:JSON.stringify({on:want})})).json();
+  if(!r.ok){alert('Could not reach the receiver: '+r.error);livetg.checked=false}}catch(e){livetg.checked=!want}
+ livePend=false;tick();
+});
+mutebtn.onclick=()=>send('MU'+(mutebtn.classList.contains('on')?'OFF':'ON'));
+modesel.onchange=()=>send('MS'+modesel.value);
+
+async function tick(){
+ let s;try{s=await (await fetch('/state')).json()}catch(e){return}
+ if(!livePend)livetg.checked=s.live;
+ document.body.classList.toggle('islive',s.live);
+ livet.textContent=s.live?'LIVE · '+s.live_host+(s.live_error?' (error)':''):'Live device';
+ const st=s.settings;power=st.power;const on=power=='ON';
+ pw.className='pw'+(on?' on':'');pwt.textContent=on?'Power on':'Standby';mv.textContent=st.vol;
+ hapw.className='hapw'+(on?' on':'');ha.classList.toggle('standby',!on);
+ hasub.textContent=on?'Speaker levels':'Standby';
+ if(!ch.querySelector('input'))build(s.levels);
+ const mk=s.modes.join('|');
+ if(mk!==modesKey){modesKey=mk;modesel.innerHTML=s.modes.map(m=>`<option>${m}</option>`).join('')}
+ modes.innerHTML=s.modes.map(m=>`<button class="mode${m==s.mode?' sel':''}" data-m="${m}">${m}</button>`).join('');
+ modes.querySelectorAll('button').forEach(b=>b.onclick=()=>send('MS'+b.dataset.m));
+ if(document.activeElement!==modesel)modesel.value=s.mode;
+ for(const c of Object.keys(s.levels))setActive(c,s.active.includes(c));
+ for(const [c,v] of Object.entries(s.levels)){sync(ch.querySelector(`[data-ch=${c}]`),v);document.getElementById('v'+c).textContent=s.active.includes(c)?fmt(v):'n/a'}
+ const bal=Math.max(-12,Math.min(12,s.levels.FR-s.levels.FL)),be=document.querySelector('[data-bal]');
+ sync(be,bal);if(active!==be)vbal.textContent=fmt(bal);
+ if(active!==volsl){volsl.value=+st.vol;paint(volsl);vvol.textContent=+st.vol}
+ {const m=st.mute==='ON';mutebtn.classList.toggle('on',m);volsl.parentElement.classList.toggle('muted',m)}
+ syncSettings(st);
+ const k=JSON.stringify(s.log);if(k!==seen){seen=k;
+  log.innerHTML=s.log.length?s.log.map(e=>`<div class=e><span class=t>${e.t}</span><span class=c>&gt; ${e.cmd}</span><span class=r>${e.replies.join(' &middot; ')}</span></div>`).join(''):'<div class=empty>No commands received yet</div>'}
+}
+tick();setInterval(tick,600);
+</script>
