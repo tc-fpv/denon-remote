@@ -34,7 +34,7 @@ from .const import (
 
 from .coordinator import DenonCoordinator
 
-PLATFORMS = ["number", "select", "switch"]
+PLATFORMS = ["button", "number", "select", "switch"]
 CARD_FILE = "denon-remote-card.js"
 CARD_URL = f"/{DOMAIN}/{CARD_FILE}"
 

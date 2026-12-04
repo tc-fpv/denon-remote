@@ -9,6 +9,7 @@ Home Assistant custom integration that controls a Denon AVR over its telnet inte
   Channels the receiver does not use in the current surround mode are shown as unavailable.
 - Surround mode selector.
 - Power, volume, mute and input source.
+- Transport buttons (play, pause, stop, next, previous) for network and USB sources.
 - Eco mode, tone control (bass, treble), Dynamic EQ, Dynamic volume, Reference level, MultEQ,
   Dynamic range compression, LFE level, Cinema EQ and Subwoofer output.
 - Services:
