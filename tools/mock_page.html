@@ -107,7 +107,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
   <div class=body>
    <div class=selrow><span>Surround mode</span><select id=modesel></select></div>
    <div class=rows id=ch></div>
-   <div class=volrow><span class=cn>Volume</span><input type=range id=volsl min=0 max=98 step=1 value=0><span class=cv><button id=mutebtn class=mute title="Mute"></button><span id=vvol></span></span></div>
+   <div class=volrow><span class=cn>Volume</span><span class=lr><button class=lrb data-v=-1 title="Volume down">&minus;</button><input type=range id=volsl min=0 max=98 step=1 value=0><button class=lrb data-v=1 title="Volume up">+</button></span><span class=cv><button id=mutebtn class=mute title="Mute"></button><span id=vvol></span></span></div>
    <div class=balrow id=balbox style="margin-top:12px;padding-top:0;border-top:0"></div>
    <details class=exp id=exp>
     <summary>More settings</summary>
@@ -196,6 +196,9 @@ const togglePower=()=>send(power=='ON'?'PWSTANDBY':'PWON');
 pw.onclick=togglePower;hapw.onclick=togglePower;
 volsl.addEventListener('pointerdown',()=>active=volsl);volsl.addEventListener('pointerup',()=>active=null);
 volsl.addEventListener('input',()=>{paint(volsl);vvol.textContent=volsl.value;send('MV'+pad(+volsl.value))});
+document.querySelectorAll('.lrb[data-v]').forEach(b=>b.addEventListener('click',()=>{
+ volsl.value=Math.max(+volsl.min,Math.min(+volsl.max,+volsl.value+(+volsl.step||1)*b.dataset.v));
+ volsl.dispatchEvent(new Event('input'))}));
 let livePend=false;
 livetg.addEventListener('change',async()=>{
  const want=livetg.checked;
@@ -228,7 +231,7 @@ async function tick(){
  const bal=Math.max(-12,Math.min(12,s.levels.FR-s.levels.FL)),be=document.querySelector('[data-bal]');
  sync(be,bal);if(active!==be)vbal.textContent=fmt(bal);
  if(active!==volsl){volsl.value=+st.vol;paint(volsl);vvol.textContent=+st.vol}
- {const m=st.mute==='ON';mutebtn.classList.toggle('on',m);volsl.parentElement.classList.toggle('muted',m)}
+ {const m=st.mute==='ON';mutebtn.classList.toggle('on',m);volsl.closest('.volrow').classList.toggle('muted',m)}
  syncSettings(st);
  const k=JSON.stringify(s.log);if(k!==seen){seen=k;
   log.innerHTML=s.log.length?s.log.map(e=>`<div class=e><span class=t>${e.t}</span><span class=c>&gt; ${e.cmd}</span><span class=r>${e.replies.join(' &middot; ')}</span></div>`).join(''):'<div class=empty>No commands received yet</div>'}

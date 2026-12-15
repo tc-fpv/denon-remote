@@ -130,7 +130,7 @@ class DenonRemoteCard extends HTMLElement {
       <div class=body>
         <div class=selrow><span>Surround mode</span><select id=mode></select></div>
         <div class=rows id=rows>${chHtml}</div>
-        <div class=row id=volrow><span class=cn>Volume</span><input type=range id=vol><span class=cv><button class=mute id=mute title=Mute></button><span id=vv></span></span></div>
+        <div class=row id=volrow><span class=cn>Volume</span><span class=lr><button class=lrb data-v=-1 title="Volume down">&minus;</button><input type=range id=vol><button class=lrb data-v=1 title="Volume up">+</button></span><span class=cv><button class=mute id=mute title=Mute></button><span id=vv></span></span></div>
         <div class="row bal"><span class=cn>Balance</span><span class=lr><button class=lrb data-d=-1 title="One step left">L</button><input type=range id=bal><button class=lrb data-d=1 title="One step right">R</button></span><span class=cv id=bv></span></div>
         <details><summary>More settings</summary>${setHtml}</details>
       </div></div></ha-card>`;
@@ -147,7 +147,13 @@ class DenonRemoteCard extends HTMLElement {
     this.bindRange(vol, v => this.call("number", "set_value", "volume", { value: v }), v => ($("#vv").textContent = v));
     const bal = $("#bal");
     this.bindRange(bal, v => this.call("number", "set_value", "balance", { value: v }), v => ($("#bv").textContent = this.fmt(v, 1)));
-    r.querySelectorAll(".lrb").forEach(b => (b.onclick = () => {
+    r.querySelectorAll(".lrb[data-v]").forEach(b => (b.onclick = () => {
+      const step = +vol.step || 1;
+      vol.value = Math.max(+vol.min, Math.min(+vol.max, +vol.value + step * +b.dataset.v));
+      this.paint(vol); $("#vv").textContent = vol.value;
+      this.call("number", "set_value", "volume", { value: +vol.value });
+    }));
+    r.querySelectorAll(".lrb[data-d]").forEach(b => (b.onclick = () => {
       const step = +bal.step || 0.5;
       bal.value = Math.max(+bal.min, Math.min(+bal.max, +bal.value + step * +b.dataset.d));
       this.paint(bal); $("#bv").textContent = this.fmt(+bal.value, 1);
