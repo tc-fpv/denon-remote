@@ -30,6 +30,7 @@ MODES = {
     "MCH STEREO": ["FL", "FR", "C", "SW", "SL", "SR"],
 }
 PAGE_FILE = pathlib.Path(__file__).with_name("mock_page.html")
+CARD_FILE = pathlib.Path(__file__).parent.parent / "custom_components" / "denon_remote" / "www" / "denon-remote-card.js"
 
 # key, query, reply template, set-command prefix, extra reply lines
 SETTINGS = [
@@ -290,6 +291,8 @@ def start_web(mock: MockDenon, live: Live, host: str, port: int) -> ThreadingHTT
         def do_GET(self):
             if self.path == "/state":
                 body, ctype = json.dumps(full_state()).encode(), "application/json"
+            elif self.path.split("?")[0] == "/card.js":
+                body, ctype = CARD_FILE.read_bytes(), "text/javascript; charset=utf-8"
             else:
                 body, ctype = PAGE_FILE.read_bytes(), "text/html; charset=utf-8"
             self.send_response(200)
